@@ -33,6 +33,10 @@ Three things are outside the proof:
 - **Whether every row gets an answer.** cuda-oxide has a check for this, `writes_all_elems`. It couldn't prove it here, where one thread in every 32 writes the answer for a row.
 - **The tools underneath.** The proof trusts the Rust compiler, cuda-oxide's translation into Lean, and the steps from there to machine code.
 
+## Mistakes it catches
+
+[`tests/mistakes.py`](tests/mistakes.py) plants eight mistakes, one at a time, and Lean refuses all of them. Four are in each kernel: one row too many, weights read one byte late, the vector read one value late, and two threads writing each answer. The [proofs workflow](.github/workflows/proofs.yml) runs that test and the real proofs on every push, through [prove-cuda-kernels](https://github.com/draconitic-labs/prove-cuda-kernels).
+
 ## Run it
 
 You need Linux, an NVIDIA card with driver 580 or later, and cuda-oxide's [prerequisites](https://nvidia.github.io/cuda-rust/cuda-oxide/getting-started/installation.html), including Lean 4. The first build also builds cuda-oxide itself, which takes a while.
@@ -68,7 +72,7 @@ Add `amd` at the end to run the originals on an AMD card too, with HIP installed
 ## Writing a kernel the prover accepts
 
 - Put the relation between a buffer's length and its shape in the contract, as in `w.len() >= rows * stride`. The proof has nothing else to go on.
-- Guard the row with `if row < rows { ... }`. The same kernel with `if row >= rows { return; }` first was refused, because `row` comes from a division.
+- Guard the row with `if row < rows { ... }`. The same kernel with `if row >= rows { return; }` first was refused, because `row` comes from a division ([issue 2030](https://github.com/NVIDIA/cuda-rust/issues/2030)).
 - Keep an index as sums and products of the sizes in the contract. The Q4_K kernel reads each block's scales from three places depending on the part of the block, and that needed no extra help.
 
 [Apache License 2.0](LICENSE)

@@ -1,0 +1,13 @@
+name: proofs
+on: [push, pull_request]
+jobs:
+  prove:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: draconitic-labs/prove-cuda-kernels@v1
+        with:
+          args: --no-fmad
+          kernels: 2
+      - name: Plant eight mistakes, and check that Lean refuses each one
+        run: PATH="$HOME/.elan/bin:$PATH" python3 tests/mistakes.py
