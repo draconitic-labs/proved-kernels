@@ -1,5 +1,7 @@
 # Proved kernels
 
+[![proofs](https://github.com/draconitic-labs/proved-kernels/actions/workflows/proofs.yml/badge.svg)](https://github.com/draconitic-labs/proved-kernels/actions/workflows/proofs.yml)
+
 Two GPU kernels in Rust that multiply a quantized GGUF matrix by a vector, one for the Q8_0 format and one for Q4_K. When the project compiles, Lean 4 has to prove that each kernel never reads or writes outside its buffers and that no two threads write to the same place, for a matrix of any size. If a proof fails, so does the build.
 
 They are ports of the CUDA C++ kernels in [Frost](https://github.com/draconitic-labs/frost), an inference engine, and they give the same bytes as the originals.
@@ -39,7 +41,7 @@ Three things are outside the proof:
 
 ## Run it
 
-You need Linux, an NVIDIA card with driver 580 or later, and cuda-oxide's [prerequisites](https://nvidia.github.io/cuda-rust/cuda-oxide/getting-started/installation.html), including Lean 4. The first build also builds cuda-oxide itself, which takes a while.
+You need Linux, an NVIDIA card with driver 580 or later, and cuda-oxide's [prerequisites](https://nvidia.github.io/cuda-rust/cuda-oxide/getting-started/installation.html), including Lean 4. The first build also builds cuda-oxide itself, and took 9 minutes here with four build jobs.
 
 ```bash
 cargo +1.99.1 install --git https://github.com/NVIDIA/cuda-rust.git --rev 8a1eb30c57 cargo-oxide
