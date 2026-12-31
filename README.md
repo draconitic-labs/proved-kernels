@@ -32,7 +32,7 @@ pub fn q8_0(w: &[u8], x: &[f32], y: &mut [f32], groups: u32, stride: u32, rows: 
 Three things are outside the proof:
 
 - **The numbers.** Lean checks where the kernel reads and writes, and nothing about the arithmetic. That's why the bytes are compared as well.
-- **Whether every row gets an answer.** cuda-oxide has a check for this, `writes_all_elems`. It couldn't prove it here, where one thread in every 32 writes the answer for a row.
+- **Whether every row gets an answer.** cuda-oxide's check for this, `writes_all_elems`, assumes at least one launched thread for each element. Here one thread in every 32 writes a row, so the check doesn't apply, and a launch with too few blocks would leave rows out. The program launches one block for every eight rows.
 - **The tools underneath.** The proof trusts the Rust compiler, cuda-oxide's translation into Lean, and the steps from there to machine code.
 
 ## Mistakes it catches
